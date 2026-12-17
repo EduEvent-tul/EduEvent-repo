@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, Field, ConfigDict, model_validator
+from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
 
 class EventCreate(BaseModel):
     title: str = Field(min_length=3, max_length=255)
@@ -11,11 +11,42 @@ class EventCreate(BaseModel):
     category_id: int
     organizer_id: int
 
+    @field_validator("title", mode="before")
+    @classmethod
+    def check_title(cls, value):
+        if not isinstance(value, str):
+            return value
+        value = value.strip()
+        if len(value) < 3:
+            raise ValueError("title must contain at least 3 characters")
+        if len(value) > 255:
+            raise ValueError("title must contain at most 255 characters")
+        return value
+
+    @field_validator("description", mode="before")
+    @classmethod
+    def check_description(cls, value):
+        if not isinstance(value, str):
+            return value
+        value = value.strip()
+        if len(value) < 3:
+            raise ValueError("description must contain at least 3 characters")
+        if len(value) > 255:
+            raise ValueError("description must contain at most 255 characters")
+        return value
+
     @model_validator(mode="after")
     def check_dates(self):
         if self.end_time <= self.start_time:
             raise ValueError("end_time must be after start_time")
         return self
+
+    @field_validator("max_capacity")
+    @classmethod
+    def check_capacity(cls, value):
+        if value <= 0:
+            raise ValueError("max_capacity must be greater than zero")
+        return value
 
 class EventResponse(EventCreate):
     id: int
