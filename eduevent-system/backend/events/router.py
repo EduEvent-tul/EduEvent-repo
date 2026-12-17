@@ -59,13 +59,48 @@ def delete_event(event_id: int, db: Session = Depends(get_db)):
     event = db.query(models.Event).filter(models.Event.id == event_id).first()
     if event is None:
         raise HTTPException(status_code=404, detail="Event not found")
-    check_permissions(current_user_role, event.organizer_id, db)
+    check_permissions(current_user_role, existing_event.organizer_id, db)
     db.delete(event)
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Event cannot be deleted because it is referenced by other records")
+
+
+
+@router.post("/{event_id}/publish", response_model=schemas.EventResponse)
+def publish_event(event_id: int, db: Session = Depends(get_db)):
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if event is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    current_user_role = None
+   check_permissions(current_user_role, existing_event.organizer_id, db)
+    if event.status != "draft":
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only draft events can be published")
+    event.status = "published"
+    db.commit()
+    db.refresh(event)
+    return event
+
+
+@router.post("/{event_id}/archive", response_model=schemas.EventResponse)
+def archive_event(event_id: int, db: Session = Depends(get_db)):
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if event is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    current_user_role = None
+    check_permissions(current_user_role, user_id, event.organizer_id)
+    if event.status != "published":
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only published events can be archived")
+    event.status = "archived"
+    db.commit()
+    db.refresh(event)
+    return event
+
+
+
+
 
 
 def check_permissions(user_role: str, organizer_id: int, db: Session = Depends(get_db)):
