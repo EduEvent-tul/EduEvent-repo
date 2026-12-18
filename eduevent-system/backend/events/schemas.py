@@ -1,7 +1,9 @@
 from datetime import datetime
-from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
+from typing import Optional
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-class EventCreate(BaseModel):
+
+class EventBase(BaseModel):
     title: str = Field(min_length=3, max_length=255)
     description: str = Field(min_length=3, max_length=255)
     start_time: datetime
@@ -9,7 +11,6 @@ class EventCreate(BaseModel):
     location: str = Field(min_length=1, max_length=255)
     max_capacity: int = Field(gt=0)
     category_id: int
-    organizer_id: int
 
     @field_validator("title", mode="before")
     @classmethod
@@ -48,7 +49,23 @@ class EventCreate(BaseModel):
             raise ValueError("max_capacity must be greater than zero")
         return value
 
-class EventResponse(EventCreate):
+
+class EventCreate(EventBase):
+    organizer_id: Optional[int] = None
+
+
+class EventUpdate(EventBase):
+    pass
+
+
+class EventResponse(EventBase):
     id: int
+    organizer_id: int
     status: str
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CategoryResponse(BaseModel):
+    id: int
+    name: str
     model_config = ConfigDict(from_attributes=True)
