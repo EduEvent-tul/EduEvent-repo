@@ -9,7 +9,7 @@ import EventActions from './EventActions.jsx';
 export default function EventsDashboard() {
   const { user } = useAuth();
   const uid = currentUserId(user);
-  const isOrganizer = user?.role === 'organizer';
+  const isOrganizer = String(user?.role || '').toUpperCase() === 'ORGANIZER';
 
   const [events, setEvents] = useState([]);
   const [categories, setCategories] = useState([]);
