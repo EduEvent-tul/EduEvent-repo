@@ -1,6 +1,14 @@
 import { apiRequest } from '../../api/client';
 
 export const enrollmentApi = {
+  // Zapis na wydarzenie
+  enroll(eventId, userId) {
+    return apiRequest(
+      `/enrollment/enroll/${eventId}?user_id=${userId}`,
+      { method: 'POST' }
+    );
+  },
+
   // Pobieranie zapisów konkretnego użytkownika
   getMyEnrollments(userId) {
     return apiRequest(
