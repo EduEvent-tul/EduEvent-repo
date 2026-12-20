@@ -3,7 +3,6 @@ import './enrollment.css';
 import { useEffect, useMemo, useState } from 'react';
 
 import { enrollmentApi } from './api';
-import { mockEnrollments } from './mock';
 import { useAuth } from '../../context/AuthContext';
 
 function formatDate(date) {
@@ -55,12 +54,9 @@ export function EnrollmentPage() {
       setLoading(true);
       setError('');
 
-      // const data = await enrollmentApi.getMyEnrollments(userId);
-      // setEnrollments(data);
-      // MOCK MODE – tymczasowo nie korzystamy z backendu
-      await new Promise(resolve => setTimeout(resolve, 500));
+      const data = await enrollmentApi.getMyEnrollments(userId);
+      etEnrollments(data);
 
-      setEnrollments(mockEnrollments);
     } catch (err) {
       setError(err.message || 'Nie udało się pobrać zapisów.');
     } finally {
