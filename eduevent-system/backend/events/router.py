@@ -9,7 +9,7 @@ from . import models, schemas
 
 router = APIRouter()
 
-def check_permissions(user_role: str, organizer_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)) -> User:
+def check_permissions(user_role: str, organizer_id: int | None = None, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)) -> User:
     role = (user_role if user_role is not None else current_user.role or "").upper()
     if role != "ORGANIZER":
         raise HTTPException(
@@ -36,7 +36,7 @@ def list_events(status_filter: str = Query(default=None, alias="status"), organi
 
 @router.get("/categories", response_model=list[schemas.CategoryResponse])
 def list_categories(categories_api: ICategoriesApi = Depends(get_categories_api)):
-    return categories_api.list_categories()
+    return categories_api.get_categories()
 
 
 @router.post("/", response_model=schemas.EventResponse, status_code=status.HTTP_201_CREATED)
