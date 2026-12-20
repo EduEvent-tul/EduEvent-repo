@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import List, Optional
 
 from fastapi import APIRouter, Query
-
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from database import SessionLocal
 from events.models import Event, EventCategory
@@ -129,7 +129,7 @@ class EnrollmentEngine(IEnrollmentEngine):
                 db.query(Registration)
                 .filter(
                     Registration.event_id == eventID,
-                    Registration.status == "CONFIRMED"
+                    func.lower(Registration.status) == "confirmed"
                 )
                 .count()
             )
@@ -152,7 +152,7 @@ class EnrollmentEngine(IEnrollmentEngine):
                 db.query(Registration)
                 .filter(
                     Registration.event_id == eventID,
-                    Registration.status == "CONFIRMED"
+                    func.lower(Registration.status) == "confirmed"
                 )
                 .count()
             )
