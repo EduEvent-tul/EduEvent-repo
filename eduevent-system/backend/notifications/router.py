@@ -186,7 +186,7 @@ def _trigger_bulk(
     return api.triggerBulk(req)
 
 
-@router.get("/history", operation_id="getHistory", response_model=list[NotificationView],
+@router.get("", operation_id="getHistory", response_model=list[NotificationView],
             summary="List the participant's published notifications",
             responses={**_participant_responses, 200: {
                 "description": "Newest first. No matches return an empty array.",
