@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { apiRequest } from "../../api/client";
-
+import EnrollButton from "../enrollment/EnrollButton";
 export default function CatalogPage() {
   const [events, setEvents] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -109,6 +109,7 @@ export default function CatalogPage() {
               <th>Date</th>
               <th>Location</th>
               <th>Seats (taken / max)</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -128,6 +129,12 @@ export default function CatalogPage() {
                 <td>{event.location}</td>
                 <td>
                   {event.enrolled_count} / {event.max_capacity}
+                </td>
+                <td>
+                  <EnrollButton
+                    eventId={event.id}
+                    onSuccess={() => loadCatalog()}
+                  />
                 </td>
               </tr>
             ))}
