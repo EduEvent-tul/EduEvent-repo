@@ -38,8 +38,6 @@ def get_confirmed_registrations(db: Session, event_id: int):
 
     attendees = get_confirmed_attendees_data(db, event_id)
 
-    # The Enrollment function provides the confirmed attendee list.
-    # We retrieve the corresponding Registration records here.
     registrations = (
         db.query(Registration)
         .filter(
@@ -49,21 +47,13 @@ def get_confirmed_registrations(db: Session, event_id: int):
         .all()
     )
 
-    # Try to restrict the result to IDs returned by Enrollment.
-    # Supports dictionaries and ORM objects.
     if attendees is not None:
         attendee_ids = set()
 
         for attendee in attendees:
-            if isinstance(attendee, dict):
-                registration_id = attendee.get("registration_id")
-                user_id = attendee.get("user_id")
-                attendee_id = attendee.get("id")
-            else:
-                registration_id = getattr(attendee, "registration_id", None)
-                user_id = getattr(attendee, "user_id", None)
-                attendee_id = getattr(attendee, "id", None)
-
+            registration_id = getattr(attendee, "registration_id", None)
+            user_id = getattr(attendee, "user_id", None)
+            attendee_id = getattr(attendee, "id", None)
             if registration_id is not None:
                 attendee_ids.add(("registration", registration_id))
             elif user_id is not None:
@@ -182,3 +172,25 @@ def confirm_attendance(
         is_present=attendance.is_present,
         confirmed_at=attendance.confirmed_at
     )
+
+"""
+⣿⣿⣿⣿⣿⣿⣿⣿⠫⣶⣾⣿⣿⣿⣷⠝⣿
+⣿⣿⣿⣿⣿⣿⣿⡿⠐⠻⡿⠋⠉⠉⠻⠆⣿
+⣿⣿⣿⣿⣿⣿⣿⠀⠠⡄⣠⠀⠂⠰⠀⠃⣿
+⣿⣿⣿⣿⣿⣿⡿⣀⣀⡁⡏⠳⢤⣤⡾⠇⣿
+⣿⣿⣿⣿⣿⣿⣧⡊⠉⡀⠉⢉⡤⠀⠀⠀⢸
+⣿⣿⣿⣿⣿⣿⣿⣿⢠⠀⠀⢂⣠⠇⠀⠀⢸
+⣿⣿⣿⣿⣿⣿⣿⣿⡟⠀⠀⠉⠀⡠⠄⡀⢸
+⣿⣿⣿⣿⣿⣿⣿⣿⠃⡄⠀⡄⢣⠐⠀⢻⢸
+⣿⣿⣿⣿⣿⣿⣿⣿⠀⠃⠀⠈⠤⠐⠀⢘⠾
+⣿⣿⣿⣿⣿⣿⣿⡿⡂⠀⠀⢈⠐⡁⠂⡘⣹
+⣿⣿⣿⣿⣿⣿⣿⣇⠆⠀⠀⠀⢂⠀⠔⠃⣿
+⣿⣿⣿⣿⣿⣿⣿⡿⡠⠀⠀⠀⠂⠀⠈⣠⣿
+⣿⣿⣿⣿⣿⣿⡿⡽⢡⡆⠀⢸⡇⠤⢠⣿⣿
+⣿⣿⣿⣿⣿⡟⡽⢡⣿⡇⠂⢸⡇⠃⢸⣿⣿
+⣿⣿⣿⣿⣫⠞⢡⣿⣿⡇⠀⢸⣿⠀⠀⣿⣿
+⣿⣿⣿⢕⠋⣀⣿⣿⣿⣷⠀⠀⣿⠁⠀⣿⣿
+⣿⠏⡐⠊⣐⣾⣿⣿⣿⡿⡀⠠⢿⠀⠀⣿⣿
+⠛⠠⠁⢐⣾⡿⣛⡯⣷⡯⠂⠀⢉⣿⡌⢻⣿
+⣦⣀⣠⣿⣿⣜⡐⠚⣉⣠⡶⠦⢻⢹⠉⠎⣿
+"""
