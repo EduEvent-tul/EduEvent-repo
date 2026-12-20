@@ -21,7 +21,7 @@ async function request(token, method, path) {
  * @returns {Promise<Array<{id: number|string, message: string, isRead: boolean, createdAt: string}>>}
  */
 export async function getHistory(token, unreadOnly) {
-  const response = await request(token, 'GET', `/history?unreadOnly=${Boolean(unreadOnly)}`);
+  const response = await request(token, 'GET', `?unreadOnly=${Boolean(unreadOnly)}`);
   // PostgreSQL BIGINT can exceed JavaScript's safe integer range. Never PATCH a rounded ID.
   const items = JSON.parse(await response.text(), (key, value, context) => {
     if (key !== 'id' || typeof value !== 'number' || Number.isSafeInteger(value)) return value;
