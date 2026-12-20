@@ -10,12 +10,11 @@ export default function CatalogPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // z stub do identity wyciągnij te categorie
   async function loadCategories() {
   try {
     const response = await apiRequest("/discovery/categories");
 
-    setCategories(response.data || []);
+    setCategories(Array.isArray(response) ? response : []);
 
   } catch (err) {
     setError(err.message || "Can't load categories.");

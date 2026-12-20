@@ -1,12 +1,15 @@
 from abc import ABC, abstractmethod
-from datetime import datetime
 from typing import List, Optional
+
 from fastapi import APIRouter, Query
 
+from sqlalchemy.orm import Session
+from database import SessionLocal
+from events.models import Event, EventCategory
 from .schemas import EventCatalog, SearchCriteria
-
 router = APIRouter()
-
+from events.models import Event, EventCategory
+from enrollment.models import Registration
 class IEventCore(ABC):
     @abstractmethod
     def fetchEvents(self) -> List[dict]:
@@ -22,14 +25,14 @@ class IIdentityAdmin(ABC):
         pass
 
 #STUB FUNCKCJE UDAJĄ POŁĄCZENIE 
-class IdentityAdminStub(IIdentityAdmin):
+'''class IdentityAdminStub(IIdentityAdmin):
     def fetchCategories(self) -> List[dict]:
         
         return [
             {"id": 1, "name": "Wykład"},
             {"id": 2, "name": "Warsztaty"},
-        ]
-class EventCoreStub(IEventCore):
+        ]'''
+'''class EventCoreStub(IEventCore):
     def fetchEvents(self) -> List[dict]:
         """
         stub
@@ -59,15 +62,105 @@ class EventCoreStub(IEventCore):
             },
         ]
 
+'''
+class IdentityAdmin(IIdentityAdmin):
 
-class EnrollmentEngineStub(IEnrollmentEngine):
+    def fetchCategories(self) -> List[dict]:
+        db = SessionLocal()
+
+        try:
+            categories = db.query(EventCategory).all()
+
+            return [
+                {
+                    "id": category.id,
+                    "name": category.name
+                }
+                for category in categories
+            ]
+
+        finally:
+            db.close()
+
+class EventCore(IEventCore):
+
+    def fetchEvents(self) -> List[dict]:
+        db: Session = SessionLocal()
+
+        try:
+            events = (
+                db.query(Event)
+                .filter(Event.status == "published")
+                .all()
+            )
+
+            return [
+                {
+                    "id": event.id,
+                    "title": event.title,
+                    "start_time": event.start_time,
+                    "end_time": event.end_time,
+                    "location": event.location,
+                    "max_capacity": event.max_capacity,
+                    "status": event.status,
+                    "category_id": event.category_id,
+                    "organizer_id": event.organizer_id
+                }
+                for event in events
+            ]
+
+        finally:
+            db.close()
+
+"""class EnrollmentEngineStub(IEnrollmentEngine):
 
     def hasAvailableSeats(self, eventID: int) -> bool:
         return True
 
     def getEnrolledCount(self, eventID: int) -> int:
-        return 0
+        return 0"""
+class EnrollmentEngine(IEnrollmentEngine):
 
+    def getEnrolledCount(self, eventID: int) -> int:
+        db = SessionLocal()
+
+        try:
+            count = (
+                db.query(Registration)
+                .filter(
+                    Registration.event_id == eventID,
+                    Registration.status == "CONFIRMED"
+                )
+                .count()
+            )
+
+            return count
+
+        finally:
+            db.close()
+
+    def hasAvailableSeats(self, eventID: int) -> bool:
+        db = SessionLocal()
+
+        try:
+            event = db.query(Event).filter(Event.id == eventID).first()
+
+            if event is None:
+                return False
+
+            enrolled_count = (
+                db.query(Registration)
+                .filter(
+                    Registration.event_id == eventID,
+                    Registration.status == "CONFIRMED"
+                )
+                .count()
+            )
+
+            return enrolled_count < event.max_capacity
+
+        finally:
+            db.close()
 ## koniec STUB
 class EventSearch:
     def __init__(self, event_core: IEventCore, enrollment_engine: IEnrollmentEngine):
@@ -138,9 +231,9 @@ class DiscoveryDisplay:
 
         return catalog
 
-identity_admin = IdentityAdminStub()
-event_core = EventCoreStub()
-enrollment_engine = EnrollmentEngineStub()
+identity_admin = IdentityAdmin()
+event_core = EventCore()
+enrollment_engine = EnrollmentEngine()
 
 event_search = EventSearch(event_core, enrollment_engine)
 
@@ -154,10 +247,7 @@ discovery_display = DiscoveryDisplay(
 
 @router.get("/categories")
 def get_categories():
-    return {
-        "data": identity_admin.fetchCategories(),
-        "data_source": "stub"
-    }
+    return identity_admin.fetchCategories()
 
 @router.get("/catalog", response_model=List[EventCatalog])
 def get_catalog(
