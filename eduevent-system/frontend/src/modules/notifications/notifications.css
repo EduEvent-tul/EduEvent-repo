@@ -1,0 +1,147 @@
+/* Optional standalone preview. The shared dashboard owns its stylesheet. */
+.notification-feed {
+  --nf-ink: #142a3b;
+  --nf-teal: #006c64;
+  --nf-muted: #526777;
+  --nf-line: #dce5eb;
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 56rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 3.2vw, 2.5rem);
+  color-scheme: light;
+  color: var(--nf-ink);
+  background: #fff;
+  border: 1px solid var(--nf-line);
+  border-radius: 1rem;
+  font: 1rem/1.5 system-ui, 'Segoe UI', sans-serif;
+  text-align: left;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+.notification-feed h2 {
+  margin: 0 0 1.25rem;
+  color: var(--nf-ink);
+  font: 700 clamp(1.45rem, 5cqi, 2rem)/1.2 system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+
+.notification-feed :is(.nf-toolbar, .nf-filters, .nf-meta, button) {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+
+.notification-feed .nf-toolbar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--nf-line);
+}
+
+.notification-feed button {
+  min-height: 2.55rem;
+  padding: .5rem .85rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  color: var(--nf-teal);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notification-feed button:focus-visible {
+  outline: 3px solid #1976c2;
+  outline-offset: 3px;
+}
+
+.notification-feed button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.notification-feed button:hover:enabled {
+  background: #e6f5f1;
+}
+
+.notification-feed .nf-filters {
+  gap: .2rem;
+  padding: .2rem;
+  background: #f0f4f6;
+  border-radius: .7rem;
+}
+
+.notification-feed .nf-filters button { color: var(--nf-muted); }
+.notification-feed .nf-filters [aria-pressed="true"] {
+  color: var(--nf-ink);
+  background: #fff;
+  box-shadow: 0 1px 3px #142a3b24;
+}
+
+.notification-feed .nf-count {
+  min-width: 1.3rem;
+  padding: 0 .15rem;
+  color: #fff;
+  background: var(--nf-teal);
+  border-radius: 2rem;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.65;
+}
+
+.notification-feed ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notification-feed li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.25rem;
+  padding: 1.25rem 0;
+}
+
+.notification-feed li + li { border-top: 1px solid var(--nf-line); }
+.notification-feed li:last-child { padding-bottom: 0; }
+.notification-feed .nf-meta {
+  flex-wrap: wrap;
+  gap: .35rem 1rem;
+  font-size: .8rem;
+  color: var(--nf-muted);
+}
+
+.notification-feed .nf-meta span { font-weight: 600; }
+.notification-feed .nf-unread .nf-meta span { color: var(--nf-teal); }
+.notification-feed .nf-unread .nf-meta span::before {
+  content: '';
+  display: inline-block;
+  width: .5rem;
+  height: .5rem;
+  margin-right: .4rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.notification-feed .nf-mark { border-color: #b7d9d4; }
+.notification-feed .nf-message { margin: .25rem 0 0; white-space: pre-wrap; }
+.notification-feed .nf-message strong { color: var(--nf-ink); font-size: 1.05rem; }
+.notification-feed .nf-read .nf-message { color: var(--nf-muted); }
+.notification-feed .nf-read .nf-message strong { font-weight: 550; }
+.notification-feed .nf-status { margin: 0; font-size: .875rem; color: var(--nf-teal); }
+.notification-feed .nf-status:not(:empty) { padding-top: 1rem; }
+.notification-feed .nf-empty { margin: 2rem 0; color: var(--nf-muted); text-align: center; }
+.notification-feed [role="alert"] { margin: 1rem 0 0; color: #993332; }
+
+@container (max-width: 37rem) {
+  .notification-feed li { grid-template-columns: 1fr; gap: .85rem; }
+  .notification-feed .nf-mark { justify-self: start; }
+  .notification-feed .nf-filters { flex-wrap: wrap; }
+  .notification-feed button { padding-inline: .55rem; }
+}
