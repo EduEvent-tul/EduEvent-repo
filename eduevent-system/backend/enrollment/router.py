@@ -1,6 +1,10 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
+from database import get_db, SessionLocal
+from notifications.service import NotificationService
+from notifications.repository import NotificationRepository
+from notifications.schemas import TriggerRequest, NotificationType
 
 from database import get_db
 from . import models, schemas
@@ -29,8 +33,29 @@ def _get_event_or_404(db: Session, event_id: int):
 
 
 def _notify_registration_confirmation(participant_id: int, event_id: int) -> None:
-    # stub, waits for notification
-    print(f"[NotificationStub] Confirmation queued for user={participant_id}, event={event_id}")
+    try:
+        with SessionLocal() as db:
+            repository = NotificationRepository(db)
+            service = NotificationService(repository)
+
+            request = TriggerRequest(
+                recipientIds=[participant_id],
+                eventId=event_id,
+                type=NotificationType.REGISTRATION_CONFIRMED,
+                title="Registration confirmed",
+                message=f"Your registration for event #{event_id} has been confirmed.",
+            )
+
+            service.publish(request)
+
+    except Exception:
+        import logging
+
+        logging.getLogger(__name__).exception(
+            "Failed to send registration confirmation for user=%s, event=%s",
+            participant_id,
+            event_id,
+        )
 
 
 def get_seat_availability_data(db: Session, event_id: int) -> schemas.SeatAvailabilityResponse:
