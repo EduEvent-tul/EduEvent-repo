@@ -55,7 +55,7 @@ export function EnrollmentPage() {
       setError('');
 
       const data = await enrollmentApi.getMyEnrollments(userId);
-      etEnrollments(data);
+      setEnrollments(data);
 
     } catch (err) {
       setError(err.message || 'Nie udało się pobrać zapisów.');
@@ -150,7 +150,7 @@ export function EnrollmentPage() {
         <div className="section-heading">
           <div>
             <h2>My Enrollments</h2>
-            <p>Here you can manage your registrations. UWAGA to są mockowe dane. Żeby pobierać z API trzeba wejść na ten komponent i odkomentować pobieranie w loadEnrollments</p>
+            <p>Here you can manage your registrations.</p>
           </div>
 
           <button

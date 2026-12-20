@@ -235,3 +235,43 @@
     padding: 15px;
   }
 }
+
+.enroll-button-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.enroll-button {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.enroll-button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.enroll-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.enroll-success {
+  color: #15803d;
+  font-size: 14px;
+  margin: 0;
+}
+
+.enroll-error {
+  color: #dc2626;
+  font-size: 14px;
+  margin: 0;
+}
