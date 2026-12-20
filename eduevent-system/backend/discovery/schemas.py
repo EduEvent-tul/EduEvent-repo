@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 class SearchCriteria(BaseModel):
     eventName: Optional[str] = None
-    category: Optional[str] = None
+    categoryId: Optional[int] = None
 
 class EventCatalog(BaseModel):
     id: int

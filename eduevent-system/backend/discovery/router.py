@@ -16,7 +16,19 @@ class IEnrollmentEngine(ABC):
     @abstractmethod
     def hasAvailableSeats(self, eventID: int) -> bool:
         pass
+class IIdentityAdmin(ABC):
+    @abstractmethod
+    def fetchCategories(self) -> List[dict]:
+        pass
 
+#STUB FUNCKCJE UDAJĄ POŁĄCZENIE 
+class IdentityAdminStub(IIdentityAdmin):
+    def fetchCategories(self) -> List[dict]:
+        
+        return [
+            {"id": 1, "name": "Wykład"},
+            {"id": 2, "name": "Warsztaty"},
+        ]
 class EventCoreStub(IEventCore):
     def fetchEvents(self) -> List[dict]:
         """
@@ -56,6 +68,7 @@ class EnrollmentEngineStub(IEnrollmentEngine):
     def getEnrolledCount(self, eventID: int) -> int:
         return 0
 
+## koniec STUB
 class EventSearch:
     def __init__(self, event_core: IEventCore, enrollment_engine: IEnrollmentEngine):
         self.event_core = event_core
@@ -69,35 +82,42 @@ class EventSearch:
             if criteria.eventName and criteria.eventName.lower() not in event["title"].lower():
                 continue
 
-            if criteria.category:
-                event_category = event.get("category_name") or ""
-                if criteria.category.lower() != event_category.lower():
+            if criteria.categoryId is not None:
+                if event["category_id"] != criteria.categoryId:
                     continue
 
             filtered.append(event)
 
         return filtered
 
-class EnrollmentEngineStub(IEnrollmentEngine):
 
-    def hasAvailableSeats(self, eventID: int) -> bool:
-        return True
-
-    def getEnrolledCount(self, eventID: int) -> int:
-        return 0
 
 class DiscoveryDisplay:
-    def __init__(self, event_search: EventSearch, enrollment_engine: EnrollmentEngineStub):
+    def __init__(
+        self,
+        event_search: EventSearch,
+        enrollment_engine: IEnrollmentEngine,
+        identity_admin: IIdentityAdmin
+    ):
         self.event_search = event_search
         self.enrollment_engine = enrollment_engine
+        self.identity_admin = identity_admin
 
     def searchEvents(self, criteria: SearchCriteria) -> List[EventCatalog]:
         events = self.event_search.getFilteredEvents(criteria)
+        categories = self.identity_admin.fetchCategories()
+
+        category_map = {
+            category["id"]: category["name"]
+            for category in categories
+        }
+
         catalog: List[EventCatalog] = []
 
         for event in events:
             max_capacity = event["max_capacity"]
             enrolled_count = self.enrollment_engine.getEnrolledCount(event["id"])
+
             available_seats = max(max_capacity - enrolled_count, 0)
 
             catalog.append(
@@ -105,7 +125,7 @@ class DiscoveryDisplay:
                     id=event["id"],
                     title=event["title"],
                     category_id=event["category_id"],
-                    category_name=event.get("category_name"),
+                    category_name=category_map.get(event["category_id"]),
                     start_time=event["start_time"],
                     end_time=event["end_time"],
                     location=event["location"],
@@ -118,17 +138,34 @@ class DiscoveryDisplay:
 
         return catalog
 
-
+identity_admin = IdentityAdminStub()
 event_core = EventCoreStub()
 enrollment_engine = EnrollmentEngineStub()
-event_search = EventSearch(event_core, enrollment_engine)
-discovery_display = DiscoveryDisplay(event_search, enrollment_engine)
 
+event_search = EventSearch(event_core, enrollment_engine)
+
+discovery_display = DiscoveryDisplay(
+    event_search,
+    enrollment_engine,
+    identity_admin
+)
+
+
+
+@router.get("/categories")
+def get_categories():
+    return {
+        "data": identity_admin.fetchCategories(),
+        "data_source": "stub"
+    }
 
 @router.get("/catalog", response_model=List[EventCatalog])
 def get_catalog(
-    eventName: Optional[str] = Query(default=None, description="Search by name"),
-    category: Optional[str] = Query(default=None, description="Filter by category"),
+    eventName: Optional[str] = Query(default=None),
+    categoryId: Optional[int] = Query(default=None),
 ):
-    criteria = SearchCriteria(eventName=eventName, category=category)
+    criteria = SearchCriteria(
+        eventName=eventName,
+        categoryId=categoryId
+    )
     return discovery_display.searchEvents(criteria)

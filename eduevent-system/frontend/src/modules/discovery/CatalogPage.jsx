@@ -1,12 +1,26 @@
+
 import { useEffect, useState } from "react";
 import { apiRequest } from "../../api/client";
 
 export default function CatalogPage() {
   const [events, setEvents] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [eventName, setEventName] = useState("");
   const [category, setCategory] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // z stub do identity wyciągnij te categorie
+  async function loadCategories() {
+  try {
+    const response = await apiRequest("/discovery/categories");
+
+    setCategories(response.data || []);
+
+  } catch (err) {
+    setError(err.message || "Can't load categories.");
+  }
+}
 
   async function loadCatalog(nameValue = eventName, categoryValue = category) {
     setLoading(true);
@@ -17,8 +31,8 @@ export default function CatalogPage() {
       if (nameValue.trim()) {
         params.append("eventName", nameValue.trim());
       }
-      if (categoryValue.trim()) {
-        params.append("category", categoryValue.trim());
+      if (categoryValue) {
+        params.append("categoryId", categoryValue); // CHANGED
       }
 
       const query = params.toString();
@@ -34,6 +48,7 @@ export default function CatalogPage() {
   }
 
   useEffect(() => {
+    loadCategories(); 
     loadCatalog("", "");
   }, []);
 
@@ -59,12 +74,20 @@ export default function CatalogPage() {
           value={eventName}
           onChange={(e) => setEventName(e.target.value)}
         />
-        <input
-          type="text"
-          placeholder="Category (e.g. Wykład)"
+
+
+        <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-        />
+        >
+          <option value="">All categories</option>
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.name}
+            </option>
+          ))}
+        </select>
+
         <button type="submit">Search</button>
         <button type="button" onClick={handleReset}>
           Clear
@@ -93,7 +116,11 @@ export default function CatalogPage() {
             {events.map((event) => (
               <tr key={event.id}>
                 <td>{event.title}</td>
-                <td>{event.category_name ?? event.category_id}</td>
+                <td>
+                  {categories.find(
+                    (cat) => cat.id === event.category_id
+                  )?.name ?? event.category_name ?? event.category_id}
+                </td>
                 <td>
                   {event.start_time
                     ? new Date(event.start_time).toLocaleString("pl-PL")
