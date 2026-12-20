@@ -1,11 +1,6 @@
 from sqlalchemy import Column, BigInteger, Integer, String, DateTime
+from identity.models import Category as EventCategory
 from database import Base
-
-class EventCategory(Base):
-    __tablename__ = "event_categories"
-
-    id = Column(BigInteger, primary_key=True, index=True)
-    name = Column(String(100), nullable=False)
 
 class Event(Base):
     __tablename__ = "events"
