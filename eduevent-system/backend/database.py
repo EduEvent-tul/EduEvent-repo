@@ -1,5 +1,5 @@
 import os
-from sqlalchemy import create_engine
+from sqlalchemy import BigInteger, Integer, create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 from dotenv import load_dotenv
 
@@ -17,6 +17,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 # 5. Klasa bazowa, po której będą dziedziczyć wszystkie tabele w systemie (modele)
 Base = declarative_base()
+ID_TYPE = BigInteger().with_variant(Integer, "sqlite")
 
 # 6. Zależność zarządzająca otwieraniem i zamykaniem połączenia dla zapytań API
 def get_db():

@@ -1,25 +1,57 @@
+import importlib
+import logging
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-
-# from identity.router import router as identity_router
-# from events.router import router as events_router
-# from discovery.router import router as discovery_router
-# from enrollment.router import router as enrollment_router
-# from operations.router import router as operations_router
-# from notifications.router import router as notifications_router
+logger = logging.getLogger("eduevent")
 
 app = FastAPI(
     title="EduEvent System API",
     description="Główny backend do zarządzania wydarzeniami na uczelni",
-    version="1.0.0"
+    version="1.0.0",
 )
 
-# app.include_router(identity_router, prefix="/identity", tags=["Identity & Authentication"])
-# app.include_router(events_router, prefix="/events", tags=["Events Management"])
-# app.include_router(discovery_router, prefix="/discovery", tags=["Discovery & Search"])
-# app.include_router(enrollment_router, prefix="/enrollment", tags=["Enrollment & Limits"])
-# app.include_router(operations_router, prefix="/operations", tags=["On-site Operations"])
-# app.include_router(notifications_router, prefix="/notifications", tags=["Notifications"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+from identity.router import router as identity_auth_router
+from identity.admin_router import router as identity_admin_router
+from identity.categories_router import router as identity_categories_router
+from identity.settings_router import router as identity_settings_router
+
+app.include_router(identity_auth_router, prefix="/api")
+app.include_router(identity_admin_router, prefix="/api")
+app.include_router(identity_categories_router, prefix="/api")
+app.include_router(identity_settings_router, prefix="/api")
+
+MODULES = [
+    ("events", "/api/events", "Events"),
+    ("discovery", "/api/discovery", "Discovery"),
+    ("enrollment", "/api/enrollment", "Enrollment"),
+    ("attendance", "/api/attendance", "Attendance"),
+    ("notifications", "/api/notifications", "Notifications"),
+]
+
+for module_name, prefix, tag in MODULES:
+    try:
+        importlib.import_module(f"{module_name}.models")
+    except ModuleNotFoundError:
+        pass
+
+    router_module = importlib.import_module(f"{module_name}.router")
+    router = getattr(router_module, "router", None)
+    if router is None:
+        logger.warning("Moduł '%s' nie ma jeszcze obiektu router - pomijam", module_name)
+        continue
+    app.include_router(router, prefix=prefix, tags=[tag])
+
+
 
 @app.get("/")
 def root():

@@ -3,6 +3,7 @@ from sqlalchemy import BigInteger, Column, DateTime, Integer, String
 from database import Base
 from identity.models import Category as EventCategory
 
+
 class Event(Base):
     __tablename__ = "events"
 
@@ -16,4 +17,3 @@ class Event(Base):
     status = Column(String(50), nullable=False, default="draft")
     category_id = Column(BigInteger, nullable=False)
     organizer_id = Column(BigInteger, nullable=False)
-    
