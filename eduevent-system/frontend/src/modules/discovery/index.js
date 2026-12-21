@@ -1,1 +1,1 @@
-export { default as CatalogPage } from './modules/discovery/CatalogPage';
+export { default as CatalogPage } from './CatalogPage';
