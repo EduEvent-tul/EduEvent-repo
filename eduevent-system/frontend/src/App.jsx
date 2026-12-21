@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { identityRoutes } from './modules/identity';
 import { CreateEventPage, EventsDashboard, EventDetails, EventForm } from './modules/events';
 import { EnrollmentPage } from './modules/enrollment/EnrollmentPage';
+import { Notifications } from './modules/notifications';
 
 // Później zespoły zamienią te zaślepki na importy ze swoich folderów w src/modules/...
 const Placeholder = ({ name }) => (
@@ -21,6 +22,8 @@ function Navbar() {
       {user?.role === 'ORGANIZER' && <Link to="/events">Moje wydarzenia (Events)</Link>}
       {user?.role === 'ORGANIZER' && <Link to="/create-event">+ Dodaj wydarzenie (Events)</Link>}
       {user?.role === 'ORGANIZER' && <Link to="/attendance/1">Obecność (Attendance)</Link>}
+        {user?.role === 'ADMIN' && <Link to="/admin">Panel admina</Link>}
+        {user?.role === 'PARTICIPANT' && <Link to="/notifications">Powiadomienia</Link>}
       {user && <Link to="/my-dashboard">Moje zapisy i powiadomienia</Link>}
 
       <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', alignItems: 'center' }}>
@@ -53,6 +56,7 @@ export default function App() {
             <Route path="/events/:id/edit" element={<EventForm />} />
             <Route path="/my-dashboard" element={<EnrollmentPage />} />
             <Route path="/attendance/:eventId" element={<Placeholder name="Lista obecności (Team 5)" />} />
+            <Route path="/notifications" element={<Notifications />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
