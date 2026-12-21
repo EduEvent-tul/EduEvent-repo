@@ -25,7 +25,7 @@ function Navbar() {
       {user?.role === 'ORGANIZER' && <Link to="/attendance/1">Obecność (Attendance)</Link>}
         {user?.role === 'ADMIN' && <Link to="/admin">Panel admina</Link>}
         {user?.role === 'PARTICIPANT' && <Link to="/notifications">Powiadomienia</Link>}
-      {user && <Link to="/my-dashboard">Moje zapisy i powiadomienia</Link>}
+      {user?.role === 'PARTICIPANT' && <Link to="/my-dashboard">Moje zapisy i powiadomienia</Link>}
 
       <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', alignItems: 'center' }}>
         {user ? (
