@@ -4,6 +4,8 @@ import { useAuth } from '../../context/AuthContext';
 import { createEvent, getEvent, listCategories, updateEvent } from './eventsApi';
 import { currentUserId, toApiValue, toInputValue } from './helpers';
 
+const EVENT_CATEGORY_NAMES = ['Event', 'Party', 'Competition', 'Other'];
+
 const EMPTY = {
   title: '',
   description: '',
@@ -72,6 +74,12 @@ export default function EventForm() {
   const [saving, setSaving] = useState(false);
 
   const needsOrganizer = !isEdit && uid == null;
+  const eventCategories = EVENT_CATEGORY_NAMES.flatMap((name) => {
+    const category = categories.find(
+      (item) => String(item.name).trim().toLowerCase() === name.toLowerCase(),
+    );
+    return category ? [{ ...category, name }] : [];
+  });
 
   useEffect(() => {
     async function load() {
@@ -235,7 +243,7 @@ export default function EventForm() {
               {...invalid('max_capacity')}
             />
           </Field>
-          <Field id="category_id" label="Category" error={errors.category_id}>
+          <Field id="category_id" label="Event category" error={errors.category_id}>
             <select
               id="category_id"
               value={form.category_id}
@@ -243,12 +251,15 @@ export default function EventForm() {
               {...invalid('category_id')}
             >
               <option value="">Choose a category</option>
-              {categories.map((c) => (
+              {eventCategories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
             </select>
+            {eventCategories.length === 0 && (
+              <p className="ev-hint">The event categories need to be configured by an administrator.</p>
+            )}
           </Field>
         </div>
 
