@@ -5,6 +5,7 @@ import { CreateEventPage, EventsDashboard, EventDetails, EventForm } from './mod
 import { EnrollmentPage } from './modules/enrollment/EnrollmentPage';
 import { Notifications } from './modules/notifications';
 import { AttendancePage } from './modules/attendance';
+import { CatalogPage } from './modules/discovery';
 // Później zespoły zamienią te zaślepki na importy ze swoich folderów w src/modules/...
 const Placeholder = ({ name }) => (
   <div style={{ padding: '20px' }}>
@@ -48,16 +49,15 @@ export default function App() {
       <BrowserRouter>
         <Navbar />
         <Routes>
-            <Route path="/" element={<Placeholder name="Katalog wydarzeń (Team 3)" />} />
             {identityRoutes}
             <Route path="/create-event" element={<CreateEventPage />} />
             <Route path="/events" element={<EventsDashboard />} />
             <Route path="/events/:id" element={<EventDetails />} />
             <Route path="/events/:id/edit" element={<EventForm />} />
             <Route path="/my-dashboard" element={<EnrollmentPage />} />
-            <Route path="/attendance/:eventId" element={<Placeholder name="Lista obecności (Team 5)" />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/attendance/:eventId" element={<AttendancePage />} />
+            <Route path="/" element={<CatalogPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
